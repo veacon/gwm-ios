@@ -2,8 +2,9 @@ name: build-ipa
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,6 +23,7 @@ jobs:
 
       - name: Build (unsigned)
         run: |
+          set -o pipefail
           xcodebuild \
             -project GWM.xcodeproj \
             -scheme GWM \
@@ -31,7 +33,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build 2>&1 | tee build.log
 
       - name: Package IPA
         run: |
@@ -45,3 +47,13 @@ jobs:
           name: GWM-ipa
           path: GWM-unsigned.ipa
           retention-days: 3
+
+      - name: Publish build log
+        if: failure()
+        run: |
+          tail -n 500 build.log > build-error.txt || echo "no log" > build-error.txt
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add build-error.txt
+          git commit -m "ci: build error log" || true
+          git push || true
