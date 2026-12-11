@@ -90,9 +90,14 @@ struct LoginView: View {
 
                 Spacer()
 
-                Text("仅本机保存登录态 · 不经过任何第三方服务器")
-                    .font(.system(size: 11))
-                    .foregroundColor(.white.opacity(0.35))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("仅本机保存登录态 · 不经过任何第三方服务器")
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.35))
+                    Text(Crypto.selfTest() ? "签名自检通过" : "签名自检异常，请勿使用")
+                        .font(.system(size: 11))
+                        .foregroundColor(Crypto.selfTest() ? .green.opacity(0.7) : .red)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
