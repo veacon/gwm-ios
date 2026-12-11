@@ -198,6 +198,7 @@ enum Crypto {
 
     static let expectedDefault = "ce0f1a55e62c02e2f1e33eb86ea5dc73bdf794a2affd0f388ae27f90ea980e1f"
     static let expectedBean = "34e4a615d7ea47219bfd1b39c27e1f00ce4f83cf3cba0222e312d69062e5f6ed"
+    static let expectedAnonymous = "1c66973ef3e0c3b5f9bcf080876afc979308aad05e75743a9557c8556ebbee73"
 
     static func selfTest() -> Bool {
         let headers = [
@@ -219,6 +220,12 @@ enum Crypto {
                                 nonce: "9f2c1d4e6a8b0c2d4e6f8a0b2c4d6e8f",
                                 timestamp: "1796962594000",
                                 parameter: "json={\"a\":1}")
-        return sign == expectedDefault && bean == expectedBean
+        var anonymousHeaders = headers
+        anonymousHeaders["authorization"] = ""
+        let anonymous = defaultSign(method: "POST",
+                                    url: "https://gapp-api.gwmapp-h.com/api-guser/v5/token/refresh",
+                                    rawBody: "",
+                                    headers: anonymousHeaders)
+        return sign == expectedDefault && bean == expectedBean && anonymous == expectedAnonymous
     }
 }
