@@ -32,45 +32,23 @@ enum Crypto {
 
     // MARK: - AES-256-CBC
 
-    static func aes256CBCEncrypt(_ data: Data, key: Data, iv: Data) -> Data? {
-        var out = Data(count: data.count + kCCBlockSizeAES128)
+    static func aes256CBC(_ data: Data, key: Data, iv: Data, encrypt: Bool) -> Data? {
+        let capacity = data.count + kCCBlockSizeAES128
+        var out = Data(count: capacity)
         var written = 0
+        let operation = encrypt ? CCOperation(kCCEncrypt) : CCOperation(kCCDecrypt)
         let status = out.withUnsafeMutableBytes { outBuf -> Int32 in
             guard let outPtr = outBuf.baseAddress else { return -1 }
             return data.withUnsafeBytes { inBuf in
                 key.withUnsafeBytes { keyBuf in
                     iv.withUnsafeBytes { ivBuf in
-                        CCCrypt(CCOperation(kCCEncrypt),
+                        CCCrypt(operation,
                                 CCAlgorithm(kCCAlgorithmAES),
                                 CCOptions(kCCOptionPKCS7Padding),
                                 keyBuf.baseAddress, key.count,
                                 ivBuf.baseAddress,
                                 inBuf.baseAddress, data.count,
-                                outPtr, out.count,
-                                &written)
-                    }
-                }
-            }
-        }
-        guard status == CCCryptorStatus(kCCSuccess) else { return nil }
-        return Data(out.prefix(written))
-    }
-
-    static func aes256CBCDecrypt(_ data: Data, key: Data, iv: Data) -> Data? {
-        var out = Data(count: data.count + kCCBlockSizeAES128)
-        var written = 0
-        let status = out.withUnsafeMutableBytes { outBuf -> Int32 in
-            guard let outPtr = outBuf.baseAddress else { return -1 }
-            return data.withUnsafeBytes { inBuf in
-                key.withUnsafeBytes { keyBuf in
-                    iv.withUnsafeBytes { ivBuf in
-                        CCCrypt(CCOperation(kCCDecrypt),
-                                CCAlgorithm(kCCAlgorithmAES),
-                                CCOptions(kCCOptionPKCS7Padding),
-                                keyBuf.baseAddress, key.count,
-                                ivBuf.baseAddress,
-                                inBuf.baseAddress, data.count,
-                                outPtr, out.count,
+                                outPtr, capacity,
                                 &written)
                     }
                 }
@@ -101,7 +79,7 @@ enum Crypto {
     static func gAEncrypt(_ plaintext: String, keyId: Int = 1) -> String {
         let salt = Data((0..<8).map { _ in UInt8.random(in: 0...255) })
         let (key, iv) = evpDerive(password: C.gAppPassword1, salt: salt)
-        guard let cipher = aes256CBCEncrypt(Data(plaintext.utf8), key: key, iv: iv) else { return "" }
+        guard let cipher = aes256CBC(Data(plaintext.utf8), key: key, iv: iv, encrypt: true) else { return "" }
         var blob = Data("Salted__".utf8)
         blob.append(salt)
         blob.append(cipher)
@@ -116,7 +94,7 @@ enum Crypto {
         let salt = blob.subdata(in: 8..<16)
         let cipher = blob.subdata(in: 16..<blob.count)
         let (key, iv) = evpDerive(password: C.gAppPassword1, salt: salt)
-        guard let plain = aes256CBCDecrypt(cipher, key: key, iv: iv) else { return nil }
+        guard let plain = aes256CBC(cipher, key: key, iv: iv, encrypt: false) else { return nil }
         return String(data: plain, encoding: .utf8)
     }
 
