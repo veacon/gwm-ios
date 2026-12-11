@@ -296,7 +296,7 @@ final class GwmAPI: ObservableObject {
             "SourceType": C.sourceType,
             "SourceAppVer": C.sourceAppVer,
             "SourceAppCode": C.sourceAppCode,
-            "Timestamp": GwmAPI.nowMs(),
+            "Timestamp": GwmAPI.nowSecondsMs(),
             "DeviceId": deviceId,
             "NoteId": C.noteId,
             "Accept-Encoding": "gzip",
@@ -430,6 +430,10 @@ final class GwmAPI: ObservableObject {
 
     static func nowMs() -> String {
         String(Int(Date().timeIntervalSince1970 * 1000))
+    }
+
+    static func nowSecondsMs() -> String {
+        String(Int(Date().timeIntervalSince1970) * 1000)
     }
 
     static func chinaTimestamp() -> String {
