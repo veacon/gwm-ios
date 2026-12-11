@@ -113,6 +113,25 @@ final class GwmAPI: ObservableObject {
         try await autoLogin()
     }
 
+    /// 导入官方 App 的登录态（不产生新的设备登录事件）
+    func applyImported(_ json: String) async throws {
+        busy = true
+        defer { busy = false }
+        guard let data = json.data(using: .utf8),
+              let imported = try? JSONDecoder().decode(Session.self, from: data),
+              !imported.deviceId.isEmpty else {
+            throw GWMError.api("会话文本格式不正确：缺少 deviceId")
+        }
+        session = imported
+        deviceId = imported.deviceId
+        persist()
+        if imported.vin.isEmpty {
+            try await loadVehicles()
+        }
+        try await fetchStatus()
+        errorText = ""
+    }
+
     private func beanLogin() async throws {
         guard let current = session else { throw GWMError.auth("未登录") }
         let ssoToken = current.ssoToken.isEmpty ? current.ptToken : current.ssoToken
