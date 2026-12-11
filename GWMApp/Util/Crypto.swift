@@ -193,4 +193,32 @@ enum Crypto {
         let message = "SIGN_BODY=[]&SIGN_TIME=" + timestamp
         return hmacSHA1Base64(key: key, message: message)
     }
+
+    // MARK: - 签名自检（与参考实现比对）
+
+    static let expectedDefault = "ce0f1a55e62c02e2f1e33eb86ea5dc73bdf794a2affd0f388ae27f90ea980e1f"
+    static let expectedBean = "34e4a615d7ea47219bfd1b39c27e1f00ce4f83cf3cba0222e312d69062e5f6ed"
+
+    static func selfTest() -> Bool {
+        let headers = [
+            "appid": "GWM-APP-ANDROID-1100018",
+            "authorization": "Bearer abcdefghij",
+            "deviceid": "14687e6ab45b46c98cbef63fd9c2155",
+            "noteid": "145765423214576567716671",
+            "sourceapp": "GWM",
+            "sourceappver": "2.1.5",
+            "sourcetype": "ANDROID",
+            "timestamp": "1796962594000"
+        ]
+        let sign = defaultSign(method: "POST",
+                               url: "https://gapp-api.gwmapp-h.com/gcar/v1/app/android/vehicle/query-vehicle-list",
+                               rawBody: "{\"vehicleVersion\":13}",
+                               headers: headers)
+        let bean = beanTechSign(method: "POST",
+                                path: "/app-api/api/v1.0/vehicle/T5/sendCmd",
+                                nonce: "9f2c1d4e6a8b0c2d4e6f8a0b2c4d6e8f",
+                                timestamp: "1796962594000",
+                                parameter: "json={\"a\":1}")
+        return sign == expectedDefault && bean == expectedBean
+    }
 }
