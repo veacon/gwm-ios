@@ -6,6 +6,7 @@ struct LoginView: View {
     @State private var code = ""
     @State private var sending = false
     @State private var info = ""
+    @State private var showImport = false
 
     private var canSend: Bool {
         phone.count == 11 && !sending
@@ -90,6 +91,30 @@ struct LoginView: View {
 
                 Spacer()
 
+                Button {
+                    showImport = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "square.and.arrow.down")
+                        Text("导入官方 App 登录态（推荐）")
+                    }
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color.white.opacity(0.12))
+                    )
+                    .foregroundColor(.white)
+                }
+
+                Text("导入不会产生新的设备登录，风控风险最低；短信登录会让服务端看到一台新设备。")
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.4))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Spacer()
+
                 VStack(alignment: .leading, spacing: 4) {
                     Text("仅本机保存登录态 · 不经过任何第三方服务器")
                         .font(.system(size: 11))
@@ -101,6 +126,9 @@ struct LoginView: View {
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
+        }
+        .sheet(isPresented: $showImport) {
+            SessionImportView(api: api)
         }
     }
 
