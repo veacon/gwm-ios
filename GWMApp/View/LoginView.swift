@@ -104,6 +104,7 @@ struct LoginView: View {
             .fill(Color.white.opacity(0.08))
     }
 
+    @MainActor
     private func requestCode() async {
         sending = true
         info = ""
@@ -117,6 +118,7 @@ struct LoginView: View {
         }
     }
 
+    @MainActor
     private func doLogin() async {
         api.errorText = ""
         info = ""
